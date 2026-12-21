@@ -21,7 +21,7 @@ FUNCTION LIST  (read the docstring of a function for all its options)
                                        Get or make a material: colour, glow strength, roughness, see-through (alpha < 1)
   STEP 2 - ONE CHARACTER MAKER
     part(char, key)                    A named part of a character: body, head, arm.L, arm.R, leg.L, leg.R, hair, eye.L, eye.R, brow.L, ...
-    make_character(name, skin, hair, hair_shape, top, bottom, top_style, bottom_style, size, item, shoes, trim, item_colour, loc, collection, hero)
+    make_character(name, skin, hair, hair_shape, top, bottom, top_style, bottom_style, size, item, shoes, trim, item_colour, loc, collection, hero, chest_print)
                                        Builds one box figure, about 1.3 m tall at size 1, hanging under ONE empty at its feet (returned)
     set_face(char, face, frame, mouth, until)
                                        Sets the face: calm, happy, sad, shocked, angry or thinking
@@ -634,6 +634,36 @@ def part(char, key):
     return None
 
 
+_FONT = {  # 3 x 5 block letters, rows top to bottom
+ "A":"010101111101101","B":"110101110101110","C":"111100100100111","D":"110101101101110","E":"111100110100111",
+ "F":"111100110100100","G":"111100101101111","H":"101101111101101","I":"111010010010111","J":"001001001101010",
+ "K":"101101110101101","L":"100100100100111","M":"101111111101101","N":"110101101101101","O":"010101101101010",
+ "P":"110101110100100","Q":"010101101111011","R":"110101110101101","S":"111100111001111","T":"111010010010010",
+ "U":"101101101101111","V":"101101101101010","W":"101101111111101","X":"101101010101101","Y":"101101010010010",
+ "Z":"111001010100111"}
+
+
+def _chest_print(b, text, yf, z, cell, colour):
+    """A printed word on the front of a top, built from small boxes (3 x 5 letters)."""
+    text = "".join(c for c in text.upper() if c in _FONT)[:5]
+    if not text:
+        return
+    cols = len(text) * 4 - 1
+    x0 = -cols * cell / 2 + cell / 2
+    for li, ch in enumerate(text):
+        g = _FONT[ch]
+        for i, v in enumerate(g):
+            if v == "1":
+                cx = x0 + (li * 4 + i % 3) * cell
+                cz = z + (2 - i // 3) * cell
+                b.box((cell * 1.02, 0.010, cell * 1.02), (cx, yf - 0.008, cz), colour, bevel=0.0015, seg=1)
+
+
+def _chest_star(b, cx, z, yf, cell, colour):
+    for dx, dz in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+        b.box((cell, 0.010, cell), (cx + dx * cell, yf - 0.008, z + dz * cell), colour, bevel=0.0015, seg=1)
+
+
 def _series_mark(parent, loc, coll, name):
     """MY SERIES MARK: a small green diamond badge."""
     b = Build()
@@ -717,7 +747,7 @@ def _make_item(name, item, colour, arm_r, head, coll):
 
 def make_character(name, skin="skin_warm", hair="black", hair_shape="short", top="teal", bottom="sand",
                    top_style="tee", bottom_style="trousers", size=1.0, item=None, shoes="#3b3f4a",
-                   trim=None, item_colour=None, loc=(0, 0, 0), collection=None, hero=False):
+                   trim=None, item_colour=None, loc=(0, 0, 0), collection=None, hero=False, chest_print=None):
     """Builds one box figure, about 1.3 m tall at size 1, hanging under ONE empty at its feet (returned).
     hair_shape: short / spiky / long / bun.  top_style: tee / hoodie / shirt / suit / apron (+ armor).
     bottom_style: trousers / shorts / skirt.  item: umbrella, cane, roller, flashlight, spraycan, bag, book,
@@ -755,6 +785,12 @@ def make_character(name, skin="skin_warm", hair="black", hair_shape="short", top
             b.box((0.022, 0.016, 0.024), (sx * 0.036, yf - 0.006, 0.258), shade(top, 0.62), bevel=0.004)
         b.box((0.30, 0.10, 0.16), (0, bd / 2 + 0.03, 0.36), shade(top, 0.86), bevel=0.035)
         b.box((0.24, 0.016, 0.035), (0, yf - 0.005, 0.40), shade(top, 0.82), bevel=0.008)
+        # the big printed word and stars (the reference hoodie has them); chest_print="" turns it off
+        word = "STAR" if chest_print is None else chest_print
+        if word:
+            _chest_print(b, word, yf, 0.205, 0.0165, "#f4f4ee")
+            _chest_star(b, -0.155, 0.345, yf, 0.016, "#f4f4ee")
+            _chest_star(b, 0.155, 0.345, yf, 0.016, "#f4f4ee")
         belt = False
     elif top_style == "tee":
         b.box((0.19, 0.014, 0.032), (0, yf - 0.004, 0.40), trim, bevel=0.008)
@@ -806,7 +842,7 @@ def make_character(name, skin="skin_warm", hair="black", hair_shape="short", top
         b.box((bw + 0.012, bd + 0.012, 0.035), (0, 0, 0.02), trim, bevel=0.008)
     body = b.finish(name + ".body", parent=root, loc=(0, 0, HIP_Z), collection=coll)
     body["kit_part"] = "body"
-    _series_mark(body, (0.135, yf - 0.024, 0.30), coll, name)
+    _series_mark(body, ((-0.17, yf - 0.024, 0.40) if top_style == "hoodie" else (0.135, yf - 0.024, 0.30)), coll, name)
 
     # ---- arms (origin at the shoulder, as thick as the legs) ----
     aw, ad = R6U, R6U
@@ -1663,8 +1699,13 @@ def sheet(paths, out_path, cols=3):
 # ----------------------------------------------------------------------------
 # STEP 4 - PLACE PIECES   (every piece: ONE object, origin on the ground, front faces -Y)
 # ----------------------------------------------------------------------------
+FLAT_WORLD = True
+
+
 def brick_mat(colour="brick", floor=False, brick=(0.5, 0.25)):
-    """A material with a drawn brick pattern (walls) or paving pattern (floor=True)."""
+    """FLAT colour (the reference Short has no brick or paving pattern). Set FLAT_WORLD = False for the drawn pattern."""
+    if FLAT_WORLD:
+        return mat(shade(colour, 0.92) if floor else colour, rough=0.9)
     key = "KIT_brick_%s_%s_%g" % (_hex(colour), "f" if floor else "w", brick[0])
     m = bpy.data.materials.get(key)
     if m is not None:

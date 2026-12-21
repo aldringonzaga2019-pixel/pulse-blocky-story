@@ -23,6 +23,7 @@ Allowed values (anything else breaks the build):
 - hair: black, brown, blonde, grey, white, red, orange, or a colour like "#7a4a2b"; hair_shape: short, spiky, long, bun
 - top / bottom: white, black, grey, red, orange, yellow, green, teal, blue, darkblue, purple, pink, brown, sand, khaki, cream, jeans, or a colour like "#1fa7a0"
 - top_style: tee, hoodie, shirt, suit, apron, armor; bottom_style: trousers, shorts, skirt
+- chest_print: up to 5 letters printed big on a hoodie (default "STAR", with two small stars); "" turns it off
 - item (one, optional): umbrella, cane, roller, flashlight, spraycan, bag, book, sunglasses, hat
 - size: 0.9 to 1.1 (1.0 = normal); the hero has "hero": true
 
