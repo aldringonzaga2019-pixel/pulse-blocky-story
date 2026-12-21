@@ -1,0 +1,8 @@
+{
+  "name": "blocky-shorts",
+  "version": "1.0.0",
+  "description": "Free Pulse Rewrite tutorial plugin. One command turns a story idea into a blocky 3D YouTube Short in Blender: fixed cast, sticker faces, ready places, real walk and run motion, captions and sound effects. Do not sell it.",
+  "author": { "name": "Pulse Rewrite" },
+  "license": "CC-BY-NC-4.0",
+  "keywords": ["blender", "animation", "shorts", "story", "blocky", "tutorial"]
+}

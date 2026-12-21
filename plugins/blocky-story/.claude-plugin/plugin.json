@@ -1,0 +1,8 @@
+{
+  "name": "blocky-story",
+  "version": "1.0.0",
+  "description": "Free Pulse Rewrite tutorial plugin. Build blocky 3D story videos in Blender with Claude Code. Do not sell it.",
+  "author": { "name": "Pulse Rewrite" },
+  "license": "CC-BY-NC-4.0",
+  "keywords": ["blender", "animation", "shorts", "story", "tutorial"]
+}

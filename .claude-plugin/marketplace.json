@@ -1,0 +1,19 @@
+{
+  "name": "pulse-rewrite",
+  "owner": {
+    "name": "Pulse Rewrite"
+  },
+  "description": "Free Pulse Rewrite tutorial plugins for Claude Code.",
+  "plugins": [
+    {
+      "name": "blocky-story",
+      "source": "./plugins/blocky-story",
+      "description": "Make \"In this town\" blocky 3D story videos in Blender with Claude Code: connect, build your series kit once, then build every shot from your script."
+    },
+    {
+      "name": "blocky-shorts",
+      "source": "./plugins/blocky-shorts",
+      "description": "One command from a story idea to a blocky 3D YouTube Short in Blender: fixed cast, sticker faces, ready places, walk and run motion, captions and sound effects. Runs Blender in the background, no add-on needed."
+    }
+  ]
+}
